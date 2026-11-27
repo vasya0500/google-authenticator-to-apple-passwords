@@ -17,7 +17,7 @@ Supports single or multiple QR screenshots, single or multiple 2FA keys per QR c
 Your 2FA export QR codes contain **raw secret keys** to your accounts.
 
 - **Recommended (Safest):** Download/clone this repository, **disconnect from the internet** (turn off Wi-Fi / unplug Ethernet), and open `index.html` locally in your browser. All QR decoding and generation libraries are vendored locally in `vendor/` — **no external CDNs or servers are ever contacted**.
-- **Online (GitHub Pages):** You can also host and use this tool online via GitHub Pages (e.g. `https://vasya0500.github.io/google-auth-to-apple-passwords/`). Even online, everything runs strictly in your browser (`Zero-server`), though running locally while offline is always the gold standard for 2FA secrets.
+- **Online (GitHub Pages):** You can also host and use this tool online via GitHub Pages: [https://vasya0500.github.io/google-authenticator-to-apple-passwords/](https://vasya0500.github.io/google-authenticator-to-apple-passwords/). Even online, everything runs strictly in your browser (`Zero-server`), though running locally while offline is always the gold standard for 2FA secrets.
 
 ---
 
@@ -41,8 +41,8 @@ Your 2FA export QR codes contain **raw secret keys** to your accounts.
 
 1. Clone or download this repository:
    ```bash
-   git clone https://github.com/vasya0500/google-auth-to-apple-passwords.git
-   cd google-auth-to-apple-passwords
+   git clone https://github.com/vasya0500/google-authenticator-to-apple-passwords.git
+   cd google-authenticator-to-apple-passwords
    ```
 2. **Disconnect from the internet.**
 3. Open `index.html` directly in your browser (double-click), **or** start a tiny local server:
@@ -66,7 +66,7 @@ This repository includes `.github/workflows/deploy-pages.yml` for automatic depl
 
 1. Push this repo to GitHub (`main` branch).
 2. Go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Every push to `main` will automatically deploy the static site to `https://vasya0500.github.io/google-auth-to-apple-passwords/`.
+3. Every push to `main` will automatically deploy the static site to [https://vasya0500.github.io/google-authenticator-to-apple-passwords/](https://vasya0500.github.io/google-authenticator-to-apple-passwords/).
 
 ---
 
