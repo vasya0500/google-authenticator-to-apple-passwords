@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Authenticator to Apple Passwords — 2FA QR Converter</title>
+  <meta
+    name="description"
+    content="Convert Google Authenticator export QR codes (otpauth-migration://) into individual Apple Passwords-compatible 2FA QR codes (otpauth://). Auto-sorts multi-part screenshots, 100% local."
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-meta">
+        <span class="doc-index">SPEC 01 / 2FA MIGRATION UTILITY</span>
+        <span id="network-badge" class="badge badge-online" title="For maximum security, disconnect from the internet before loading 2FA secrets">
+          Online
+        </span>
+      </div>
+
+      <div class="header-top">
+        <div class="brand">
+          <svg
+            class="brand-logo"
+            viewBox="0 0 64 36"
+            width="64"
+            height="36"
+            fill="none"
+            aria-hidden="true"
+          >
+            <!-- Unified export block -->
+            <g class="logo-source">
+              <rect x="2" y="6" width="20" height="24" stroke="currentColor" stroke-width="1.5" />
+              <rect x="6" y="10" width="5" height="5" fill="currentColor" />
+              <rect x="13" y="10" width="5" height="5" fill="currentColor" opacity="0.45" />
+              <rect x="6" y="17" width="5" height="5" fill="currentColor" opacity="0.45" />
+              <rect x="13" y="17" width="5" height="5" fill="currentColor" />
+              <line x1="6" y1="26" x2="18" y2="26" stroke="currentColor" stroke-width="1.5" />
+            </g>
+
+            <!-- Transformation vector -->
+            <g class="logo-arrow">
+              <line x1="25" y1="18" x2="35" y2="18" stroke="currentColor" stroke-width="1.5" />
+              <polyline points="32,14.5 35.5,18 32,21.5" stroke="currentColor" stroke-width="1.5" />
+            </g>
+
+            <!-- Separated individual keys -->
+            <g class="logo-targets">
+              <rect class="logo-key logo-key-1" x="40" y="3" width="21" height="8" stroke="currentColor" stroke-width="1.5" />
+              <rect class="logo-key-dot" x="43" y="5.5" width="3" height="3" fill="currentColor" />
+              <line x1="48" y1="7" x2="57" y2="7" stroke="currentColor" stroke-width="1.25" />
+
+              <rect class="logo-key logo-key-2" x="40" y="14" width="21" height="8" stroke="currentColor" stroke-width="1.5" />
+              <rect class="logo-key-dot" x="43" y="16.5" width="3" height="3" fill="currentColor" />
+              <line x1="48" y1="18" x2="57" y2="18" stroke="currentColor" stroke-width="1.25" />
+
+              <rect class="logo-key logo-key-3" x="40" y="25" width="21" height="8" stroke="currentColor" stroke-width="1.5" />
+              <rect class="logo-key-dot" x="43" y="27.5" width="3" height="3" fill="currentColor" />
+              <line x1="48" y1="29" x2="57" y2="29" stroke="currentColor" stroke-width="1.25" />
+            </g>
+          </svg>
+          <h1>Google Auth → Apple Passwords</h1>
+        </div>
+      </div>
+
+      <p class="subtitle">
+        Convert Google Authenticator export QR screenshots (<code>otpauth-migration://</code>) into individual
+        Apple Passwords QR codes (<code>otpauth://</code>). Multi-part exports are automatically sorted in order.
+      </p>
+
+      <div class="security-notice" role="note">
+        <span class="security-tag">LOCAL EXECUTION</span>
+        <p>
+          <strong>Privacy &amp; Security:</strong> Everything runs <strong>100% locally in your browser</strong> with zero network requests.
+          For maximum safety when handling 2FA secrets, run this page locally and <strong>disconnect from the internet</strong>.
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <section class="upload-section">
+        <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload QR code screenshots">
+          <input
+            id="file-input"
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+          />
+          <div class="drop-zone-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <rect x="2" y="2" width="32" height="32" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3" />
+              <rect x="8" y="8" width="7" height="7" stroke="currentColor" stroke-width="1.5" />
+              <rect x="21" y="8" width="7" height="7" stroke="currentColor" stroke-width="1.5" />
+              <rect x="8" y="21" width="7" height="7" stroke="currentColor" stroke-width="1.5" />
+              <path d="M21 21H28M21 25H24.5M25 28H28" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+          </div>
+          <p class="drop-zone-title">Drop your Google Authenticator QR screenshots here</p>
+          <p class="drop-zone-hint">
+            Supports 1 or multiple screenshots, single or multiple 2FA keys per QR · You can also paste screenshots (<code>Ctrl/Cmd + V</code>)
+          </p>
+          <button type="button" id="browse-btn" class="btn btn-primary">Choose Screenshots</button>
+        </div>
+
+        <details class="uri-input-details">
+          <summary>Or paste raw <code>otpauth-migration://</code> / <code>otpauth://</code> URI(s)</summary>
+          <div class="uri-input-box">
+            <textarea
+              id="uri-textarea"
+              rows="3"
+              placeholder="Paste one or more otpauth-migration://offline?data=... URIs (one per line)"
+            ></textarea>
+            <button type="button" id="decode-uri-btn" class="btn btn-secondary">Decode URI(s)</button>
+          </div>
+        </details>
+      </section>
+
+      <section id="status-section" class="status-section hidden" aria-live="polite">
+        <div class="section-header">
+          <h2>Detected QR Screenshots (Auto-Sorted)</h2>
+          <button type="button" id="clear-btn" class="btn btn-ghost">Clear All</button>
+        </div>
+        <div id="batch-warnings" class="batch-warnings"></div>
+        <div id="files-list" class="files-list"></div>
+      </section>
+
+      <section id="results-section" class="results-section hidden">
+        <div class="section-header results-header">
+          <div>
+            <h2>Apple Passwords QR Codes (<span id="account-count">0</span>)</h2>
+            <p class="results-hint">
+              Scan each QR with <strong>Apple Passwords → + → Set Up Verification Code → Scan QR Code</strong>,
+              or click <strong>Open in Passwords</strong> on macOS.
+            </p>
+          </div>
+          <div class="results-actions">
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Filter accounts..."
+              aria-label="Filter accounts"
+            />
+            <button type="button" id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+          </div>
+        </div>
+
+        <div id="accounts-grid" class="accounts-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Open-source, zero-build, offline-first ·
+        <a href="https://github.com/vasya0500/google-authenticator-to-apple-passwords" id="repo-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Zoom modal for easy scanning -->
+  <div id="qr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-content">
+      <button type="button" id="modal-close" class="modal-close" aria-label="Close">&times;</button>
+      <h3 id="modal-title"></h3>
+      <p id="modal-subtitle" class="modal-subtitle"></p>
+      <div id="modal-qr" class="modal-qr"></div>
+      <p class="modal-tip">Point your iPhone camera or Apple Passwords scanner at this QR code</p>
+    </div>
+  </div>
+
+  <!-- Local vendored libraries (zero external requests) -->
+  <script src="vendor/jsQR.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="decoder.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
